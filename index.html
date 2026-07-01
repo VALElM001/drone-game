@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Симулятор Дрона (Тест)</title>
+    <style>
+        body {
+            margin: 0;
+            background: #1a1a1a;
+            color: #fff;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        h1 { margin: 5px; font-size: 24px; color: #00ffcc; }
+        p { margin: 5px; color: #aaa; }
+        canvas {
+            border: 4px solid #00ffcc;
+            background: #2b2b2b;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🛸 Тест игры: Симулятор Дрона</h1>
+    <p>Управление: Стрелочки на клавиатуре (Вверх, Вниз, Влево, Вправо)</p>
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // Параметры дрона
+        const drone = {
+            x: 100,
+            y: 200,
+            size: 30,
+            speed: 5,
+            score: 0
+        };
+
+        // Параметры цели (батарейка)
+        const battery = {
+            x: Math.random() * (canvas.width - 50) + 20,
+            y: Math.random() * (canvas.height - 50) + 20,
+            size: 15
+        };
+
+        // Отслеживание нажатий клавиш
+        const keys = {};
+        window.addEventListener("keydown", e => keys[e.code] = true);
+        window.addEventListener("keyup", e => keys[e.code] = false);
+
+        // Главный игровой цикл
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Обновление логики
+        function update() {
+            if (keys["ArrowUp"] && drone.y > 0) drone.y -= drone.speed;
+            if (keys["ArrowDown"] && drone.y < canvas.height - drone.size) drone.y += drone.speed;
+            if (keys["ArrowLeft"] && drone.x > 0) drone.x -= drone.speed;
+            if (keys["ArrowRight"] && drone.x < canvas.width - drone.size) drone.x += drone.speed;
+
+            // Проверка столкновения с батарейкой
+            let distX = Math.abs((drone.x + drone.size/2) - battery.x);
+            let distY = Math.abs((drone.y + drone.size/2) - battery.y);
+
+            if (distX < (drone.size/2 + battery.size) && distY < (drone.size/2 + battery.size)) {
+                drone.score += 1;
+                // Спавним батарейку в новом месте
+                battery.x = Math.random() * (canvas.width - 50) + 20;
+                battery.y = Math.random() * (canvas.height - 50) + 20;
+            }
+        }
+
+        // Отрисовка графики
+        function render() {
+            // Очистка экрана
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Рисуем батарейку (зеленый круг)
+            ctx.fillStyle = "#00ff66";
+            ctx.beginPath();
+            ctx.arc(battery.x, battery.y, battery.size, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Рисуем дрон (квадрокоптер схематично)
+            ctx.fillStyle = "#00ffcc";
+            // Корпус
+            ctx.fillRect(drone.x, drone.y, drone.size, drone.size);
+            // Пропеллеры (4 точки по углам)
+            ctx.fillStyle = "#ff0055";
+            ctx.fillRect(drone.x - 5, drone.y - 5, 8, 8);
+            ctx.fillRect(drone.x + drone.size - 3, drone.y - 5, 8, 8);
+            ctx.fillRect(drone.x - 5, drone.y + drone.size - 3, 8, 8);
+            ctx.fillRect(drone.x + drone.size - 3, drone.y + drone.size - 3, 8, 8);
+
+            // Отображение счета
+            ctx.fillStyle = "#fff";
+            ctx.font = "20px Arial";
+            ctx.fillText("Собрано батарей: " + drone.score, 20, 30);
+        }
+
+        // Запуск игры
+        gameLoop();
+    </script>
+</body>
+</html>
